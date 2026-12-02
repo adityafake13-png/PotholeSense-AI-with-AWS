@@ -1,0 +1,1055 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PotholeSense | Road Intelligence</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px Segoe UI,Arial;background:#f5f7fb;color:#172033}.app{display:flex;min-height:100vh}.side{width:230px;background:#111827;color:white;padding:20px 12px}.logo{font-size:20px;font-weight:800;padding:10px}.logo small{display:block;color:#9ca3af;font-size:11px;margin-top:3px}.nav{width:100%;border:0;background:none;color:#cbd5e1;text-align:left;padding:10px 12px;border-radius:8px;cursor:pointer}.nav:hover,.nav.on{background:#1f2937;color:white}.demo{margin-top:30px;border:1px solid #374151;padding:10px;border-radius:8px;font-size:11px;color:#9ca3af}.main{flex:1}.top{background:white;border-bottom:1px solid #e5e7eb;padding:18px 25px;display:flex;justify-content:space-between;align-items:center;gap:10px}.top h1{margin:0;font-size:21px}.top p{margin:4px 0 0;color:#64748b;font-size:12px}.actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.btn{border:1px solid #d1d5db;background:white;padding:9px 12px;border-radius:7px;cursor:pointer;font-weight:600}.start{background:#111827;color:white;border-color:#111827}.stop{background:#dc2626;color:white;border-color:#dc2626}.btn:disabled{opacity:.4}.status{padding:7px 10px;border-radius:20px;background:#f1f5f9;color:#64748b;font-size:11px}.live{background:#ecfdf5;color:#047857}.banner{margin:16px 25px 0;padding:9px 12px;border:1px dashed #cbd5e1;background:white;border-radius:8px;font-size:11px}.banner span{color:#64748b;margin-left:7px}.page{display:none;padding:20px 25px}.page.on{display:block}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}.cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}.card{background:white;border:1px solid #e5e7eb;border-radius:10px;padding:16px}.label{font-size:11px;color:#64748b}.num{font-size:27px;font-weight:800;margin-top:6px}.muted{color:#64748b;font-size:12px}.two{display:grid;grid-template-columns:1.3fr .7fr;gap:13px;margin-top:13px}.tablewrap{overflow:auto}.table{width:100%;border-collapse:collapse;font-size:12px}.table th,.table td{padding:10px 8px;border-bottom:1px solid #eef0f3;text-align:left;white-space:nowrap}.table th{color:#64748b}.photo{width:82px;height:54px;object-fit:cover;border-radius:7px}.tag{padding:4px 7px;border-radius:20px;font-size:10px;font-weight:700}.Low{background:#ecfdf5;color:#047857}.Medium{background:#fffbeb;color:#a16207}.High{background:#fff7ed;color:#c2410c}.Critical{background:#fef2f2;color:#b91c1c}.click{cursor:pointer}.click:hover{background:#f8fafc}.empty{text-align:center;padding:40px;color:#64748b}.formula{font-family:Consolas,monospace;background:#f8fafc;border:1px solid #e5e7eb;border-radius:8px;padding:12px;margin:8px 0}.formula b{display:block;font-family:Segoe UI,Arial;margin-bottom:5px}.modal{display:none;position:fixed;inset:0;background:#0008;align-items:center;justify-content:center;padding:20px}.modal.on{display:flex}.modalbox{background:white;max-width:760px;width:100%;max-height:90vh;overflow:auto;border-radius:12px;padding:20px;position:relative}.x{position:absolute;right:12px;top:8px;border:0;background:none;font-size:25px;cursor:pointer}.detail{display:grid;grid-template-columns:1fr 1fr;gap:8px}.d{background:#f8fafc;padding:10px;border-radius:7px}.d b{display:block;margin-top:3px}.material p{color:#64748b;font-size:12px;line-height:1.5}.input{width:100%;padding:9px;border:1px solid #d1d5db;border-radius:7px}
+@media(max-width:900px){.side{width:185px}.cards,.cards3{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}}@media(max-width:600px){.side{display:none}.top{align-items:flex-start;flex-direction:column}.cards,.cards3,.detail{grid-template-columns:1fr}.page{padding:15px}.banner{margin:10px 15px 0}}
+
+/* PotholeSense stability / utility UI */
+.list-item{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #eef0f3;font-size:12px}
+.list-item:last-child{border-bottom:0}
+.sync{font-size:11px;color:#64748b;white-space:nowrap}
+.toast-stack{position:fixed;right:18px;bottom:18px;z-index:10000;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{background:#111827;color:#fff;padding:11px 14px;border-radius:9px;box-shadow:0 8px 28px #0002;font-size:12px;max-width:340px;opacity:0;transform:translateY(8px);transition:opacity .18s ease,transform .18s ease}
+.toast.on{opacity:1;transform:translateY(0)}
+.btn.loading{position:relative;padding-right:30px}
+.btn.loading:after{content:"";position:absolute;right:11px;top:50%;width:10px;height:10px;margin-top:-5px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style></head>
+<body><div class="app">
+<aside class="side"><div class="logo">PotholeSense<small>Road Intelligence</small></div>
+<button class="nav on" onclick="page('dashboard',this)">Dashboard</button><button class="nav" onclick="page('live',this)">Live Detection</button><button class="nav" onclick="page('priority',this)">Route Priority</button><button class="nav" onclick="page('routes',this)">Route Reports</button><button class="nav" onclick="page('potholes',this)">Pothole Reports</button><button class="nav" onclick="page('history',this)">Survey History</button><button class="nav" onclick="page('materials',this)">Material Types</button><button class="nav" onclick="page('formulas',this)">Formulas</button><button class="nav" onclick="page('settings',this)">Settings</button>
+<div class="demo" id="modeSide"><b>DEMO MODE</b><br>Simulated vehicle, images, GPS and sensor values.</div></aside>
+<main class="main"><header class="top"><div><h1 id="title">Dashboard</h1><p id="sub">Road survey overview</p></div><div class="actions"><select id="modeSelect" class="btn" aria-label="Data mode" onchange="setMode(this.value)"><option value="aws">AWS / Raspberry Pi</option><option value="demo">DEMO / Simulated</option></select><span id="status" class="status">● AWS survey idle</span><button id="startBtn" class="btn start" onclick="startSurvey()">START SURVEY</button><button id="stopBtn" class="btn stop" disabled onclick="stopSurvey()">STOP SURVEY</button></div></header>
+<div id="toastStack" class="toast-stack" aria-live="polite" aria-atomic="true"></div><div id="modeBanner" class="banner"><b>AWS / RASPBERRY PI</b><span>Live data from PotholeSense API • Raspberry Pi detection remains independent of website START/STOP.</span></div><div id="errorBanner" class="banner" style="display:none;border-color:#fecaca;background:#fff7f7;color:#b91c1c"><b>API / NETWORK ERROR</b><span id="errorText"></span></div>
+<section id="dashboard" class="page on"></section><section id="live" class="page"></section><section id="priority" class="page"></section><section id="routes" class="page"></section><section id="potholes" class="page"></section><section id="history" class="page"></section><section id="materials" class="page"></section><section id="formulas" class="page"></section><section id="settings" class="page"></section>
+</main></div><div id="modal" class="modal"><div class="modalbox"><button class="x" onclick="closeM()">×</button><div id="mb"></div></div></div>
+<script>
+"use strict";
+
+const API_BASE = "https://YOUR_API_ID.execute-api.ap-south-1.amazonaws.com";
+const titles = {
+  dashboard:["Dashboard","Road survey overview"],
+  live:["Live Vehicle Detection","Raspberry Pi / simulated vehicle feed"],
+  priority:["Route Priority","Detailed repair ranking"],
+  routes:["Route Reports","Saved and detected route summaries"],
+  potholes:["Pothole Reports","Individual pothole records"],
+  history:["Survey History","Completed survey history"],
+  materials:["Material Types","Where each road material should be used"],
+  formulas:["Formulas","Calculation methodology"],
+  settings:["Settings","Material calculation parameters"]
+};
+
+function readLocalJSON(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+const state = {
+  mode: localStorage.getItem("psMode") === "demo" ? "demo" : "aws",
+  awsPotholes: [],
+  demoCurrent: [],
+  awsStatus: null,
+  demoRoutes: readLocalJSON("psRoutes", []),
+  settings: readLocalJSON("psSettings", {density:2.4,wastage:10,price:50}),
+  demoRun: false,
+  pollTimer: null,
+  demoTimer: null,
+  demoSeq: 0,
+  lastCompletedAWSRoute: null,
+  lastSync: null,
+  lastAWSFingerprint: "",
+  lastStatusFingerprint: "",
+  renderFingerprints: Object.create(null),
+  requestBusy: false,
+  localAWSHistory: readLocalJSON("psAWSHistory", [])
+};
+
+const el = {
+  title: document.getElementById("title"),
+  sub: document.getElementById("sub"),
+  status: document.getElementById("status"),
+  startBtn: document.getElementById("startBtn"),
+  stopBtn: document.getElementById("stopBtn"),
+  modeSelect: document.getElementById("modeSelect"),
+  modeBanner: document.getElementById("modeBanner"),
+  errorBanner: document.getElementById("errorBanner"),
+  errorText: document.getElementById("errorText"),
+  modeSide: document.getElementById("modeSide"),
+  modal: document.getElementById("modal"),
+  modalBody: document.getElementById("mb"),
+  toastStack: document.getElementById("toastStack"),
+  pages: {
+    dashboard: document.getElementById("dashboard"),
+    live: document.getElementById("live"),
+    priority: document.getElementById("priority"),
+    routes: document.getElementById("routes"),
+    potholes: document.getElementById("potholes"),
+    history: document.getElementById("history"),
+    materials: document.getElementById("materials"),
+    formulas: document.getElementById("formulas"),
+    settings: document.getElementById("settings")
+  }
+};
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, ch => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[ch]));
+}
+
+function fmtNumber(value, digits=1) {
+  const n = Number(value);
+  return Number.isFinite(n) ? n.toFixed(digits) : "—";
+}
+
+function fmtMoney(value) {
+  const n = Number(value);
+  return Number.isFinite(n) ? "₹" + n.toLocaleString("en-IN", {maximumFractionDigits:2}) : "—";
+}
+
+function parseNumber(...values) {
+  for (const value of values) {
+    if (value === null || value === undefined || value === "") continue;
+    const n = Number(value);
+    if (Number.isFinite(n)) return n;
+  }
+  return null;
+}
+
+function field(obj, ...keys) {
+  for (const key of keys) {
+    if (obj && obj[key] !== undefined && obj[key] !== null && obj[key] !== "") return obj[key];
+  }
+  return null;
+}
+
+function showError(message) {
+  el.errorText.textContent = message || "Unable to reach the PotholeSense API.";
+  el.errorBanner.style.display = "block";
+}
+
+function clearError() {
+  el.errorBanner.style.display = "none";
+  el.errorText.textContent = "";
+}
+
+function saveLocal() {
+  localStorage.psRoutes = JSON.stringify(state.demoRoutes);
+  localStorage.psSettings = JSON.stringify(state.settings);
+  localStorage.psMode = state.mode;
+  localStorage.psAWSHistory = JSON.stringify(state.localAWSHistory);
+}
+
+const imageCache = new Map();
+
+function imageSource(record) {
+  const key = field(record, "image_key", "imageKey", "pothole_id") || "";
+  const url = field(record, "image_url", "imageUrl");
+  if (typeof url === "string" && url.trim()) {
+    if (key) imageCache.set(String(key), url.trim());
+    return url.trim();
+  }
+  return key ? (imageCache.get(String(key)) || "") : "";
+}
+
+function noImageHTML(className="photo", style="") {
+  return `<div class="${className}" style="${style};display:flex;align-items:center;justify-content:center;background:#f1f5f9;color:#64748b;font-size:11px">No image</div>`;
+}
+
+function imageHTML(record, className="photo", style="") {
+  const src = imageSource(record);
+  if (!src) return noImageHTML(className, style);
+  const fallback = `this.onerror=null;this.outerHTML=${JSON.stringify(noImageHTML(className, style))}`;
+  return `<img class="${className}" style="${style}" src="${escapeHTML(src)}" alt="Pothole ${escapeHTML(record.pothole_id)}" onerror="${escapeHTML(fallback)}">`;
+}
+
+function severityFromRecord(record) {
+  const raw = field(record, "severity");
+  if (raw !== null) {
+    const s = String(raw);
+    const normalized = s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
+    if (["Critical","High","Medium","Low"].includes(normalized)) return normalized;
+  }
+  const depth = parseNumber(record.depth);
+  return depth === null ? "Low" : depth >= 8 ? "Critical" : depth >= 6 ? "High" : depth >= 3.5 ? "Medium" : "Low";
+}
+
+function normalizeAWS(raw) {
+  const p = raw && raw.Item ? raw.Item : raw || {};
+  const id = field(p, "pothole_id", "id", "potholeId");
+  const route = field(p, "route_id", "route", "routeId");
+  return {
+    source: "aws",
+    pothole_id: id === null ? "—" : String(id),
+    route_id: route === null ? "Unassigned" : String(route),
+    timestamp: field(p, "timestamp", "time", "detected_at", "created_at"),
+    lat: parseNumber(field(p, "latitude"), field(p, "lat")),
+    lng: parseNumber(field(p, "longitude"), field(p, "lng")),
+    length: parseNumber(p.length_cm, p.length),
+    width: parseNumber(p.width_cm, p.width),
+    depth: parseNumber(p.depth_cm, p.depth),
+    volume_cm3: parseNumber(p.volume_cm3),
+    volume_m3: parseNumber(p.volume_m3),
+    volume: parseNumber(p.volume_cm3, p.volume_m3, p.volume),
+    material_base: parseNumber(p.material_kg),
+    material: parseNumber(p.total_material_kg, p.total_material, p.material_required, p.material),
+    total_material: parseNumber(p.total_material_kg, p.total_material, p.material_required, p.material),
+    cost: parseNumber(p.estimated_cost_inr, p.estimated_cost, p.cost),
+    wastage: parseNumber(p.wastage_kg, p.wastage),
+    confidence: (() => {
+      const c = parseNumber(p.confidence, p.yolo_confidence, p.yoloConfidence);
+      return c === null ? null : (c <= 1 ? c * 100 : c);
+    })(),
+    severity: severityFromRecord(p),
+    image_key: field(p, "image_key"),
+    image_url: imageSource(p),
+    material_name: field(p, "material_name", "material_type", "material"),
+    raw: p
+  };
+}
+
+function normalizeDemo(raw) {
+  return {...raw, pothole_id: raw.id, route_id: raw.route || "Current", source:"demo"};
+}
+
+function allAWS() {
+  return state.awsPotholes.slice();
+}
+
+function allDemo() {
+  return state.demoRoutes.flatMap(r => r.potholes || []);
+}
+
+function activeSurvey() {
+  if (state.mode === "demo") return state.demoRun;
+  return Boolean(
+    field(state.awsStatus, "active", "is_active", "survey_active") === true ||
+    String(field(state.awsStatus, "status", "state", "survey_status") || "").toUpperCase() === "ACTIVE"
+  );
+}
+
+function activeRouteId() {
+  return field(state.awsStatus, "active_route", "active_route_id", "route_id", "routeId") || "—";
+}
+
+function routeKey(route) {
+  return String(route || "Unassigned");
+}
+
+function routeSummary(records, routeId) {
+  const p = records.filter(x => routeKey(x.route_id) === routeKey(routeId));
+  const critical = p.filter(x=>x.severity==="Critical").length;
+  const high = p.filter(x=>x.severity==="High").length;
+  const medium = p.filter(x=>x.severity==="Medium").length;
+  const low = p.filter(x=>x.severity==="Low").length;
+  const depths = p.map(x=>x.depth).filter(Number.isFinite);
+  const materials = p.map(x=>x.material).filter(Number.isFinite);
+  const costs = p.map(x=>x.cost).filter(Number.isFinite);
+  const maxDepth = depths.length ? Math.max(...depths) : 0;
+  const avgDepth = depths.length ? depths.reduce((a,b)=>a+b,0)/depths.length : 0;
+  const totalMaterial = materials.reduce((a,b)=>a+b,0);
+  const totalCost = costs.reduce((a,b)=>a+b,0);
+  const score = +(critical*10 + high*7 + medium*4 + low*2 + maxDepth*1.5).toFixed(1);
+  return {
+    id: routeKey(routeId),
+    date: p.length ? (p.map(x=>x.timestamp).filter(Boolean).sort().slice(-1)[0] || "") : "",
+    potholes: p,
+    count: p.length,
+    critical, high, medium, low,
+    maxDepth,
+    avgDepth: +avgDepth.toFixed(1),
+    totalMaterial: +totalMaterial.toFixed(2),
+    totalCost: +totalCost.toFixed(2),
+    score,
+    priority: score >= 30 ? "High" : score >= 18 ? "Medium" : "Low"
+  };
+}
+
+function awsRoutes() {
+  // AWS is the sole source of truth in AWS mode. Local history is intentionally
+  // NOT merged into route calculations, because it can contain stale totals.
+  const ids = [...new Set(state.awsPotholes.map(p => routeKey(p.route_id)))];
+  return ids
+    .filter(id => id !== "Unassigned")
+    .map(id => routeSummary(state.awsPotholes, id))
+    .sort((a,b) => {
+      const ad = a.date ? new Date(a.date).getTime() : 0;
+      const bd = b.date ? new Date(b.date).getTime() : 0;
+      return (bd - ad) || String(b.id).localeCompare(String(a.id), undefined, {numeric:true});
+    });
+}
+
+function currentRecords() {
+  return state.mode === "aws" ? allAWS() : state.demoCurrent.map(normalizeDemo);
+}
+
+function currentRoutes() {
+  return state.mode === "aws" ? awsRoutes() : state.demoRoutes.slice().reverse();
+}
+
+function table(records) {
+  if (!records.length) return `<div class="empty">No pothole records yet.</div>`;
+  return `<div class="tablewrap"><table class="table"><thead><tr>
+    <th>Photo</th><th>ID</th><th>Route</th><th>GPS</th><th>Size</th><th>Depth</th><th>Severity</th><th>Confidence</th><th>Timestamp</th>
+  </tr></thead><tbody>${
+    records.map((x, i) => {
+      const route = state.mode === "aws" ? x.route_id : (x.route || x.route_id || "Current");
+      const gps = (x.lat !== null && x.lng !== null) ? `${x.lat}, ${x.lng}` : "—";
+      const size = (x.length !== null && x.width !== null) ? `${x.length}×${x.width} cm` : "—";
+      const depth = x.depth === null ? "—" : `${fmtNumber(x.depth)} cm`;
+      const confidence = x.confidence === null ? "—" : `${fmtNumber(x.confidence)}%`;
+      const safeId = escapeHTML(x.pothole_id);
+      const encodedRoute = encodeURIComponent(String(route));
+      const clickAttr = state.mode === "aws"
+        ? `onclick="detail('${safeId}','${encodedRoute}')"`
+        : `onclick="detail('${safeId}','${encodedRoute}')"`
+      return `<tr class="click" ${clickAttr}>
+        <td>${imageHTML(x)}</td><td><b>${safeId}</b></td><td>${escapeHTML(route)}</td><td>${escapeHTML(gps)}</td>
+        <td>${escapeHTML(size)}</td><td>${escapeHTML(depth)}</td>
+        <td><span class="tag ${escapeHTML(x.severity)}">${escapeHTML(x.severity)}</span></td><td>${escapeHTML(confidence)}</td>
+        <td>${escapeHTML(x.timestamp || "—")}</td>
+      </tr>`;
+    }).join("")
+  }</tbody></table></div>`;
+}
+
+function showToast(message, kind="info") {
+  if (!el.toastStack) return;
+  const toast = document.createElement("div");
+  toast.className = "toast";
+  toast.textContent = message;
+  if (kind === "error") toast.style.background = "#991b1b";
+  el.toastStack.appendChild(toast);
+  requestAnimationFrame(() => toast.classList.add("on"));
+  setTimeout(() => {
+    toast.classList.remove("on");
+    setTimeout(() => toast.remove(), 220);
+  }, 3200);
+}
+
+function stableRecordFingerprint(records) {
+  return records.map(r => ({
+    id:r.pothole_id, route:r.route_id, timestamp:r.timestamp,
+    lat:r.lat,lng:r.lng,length:r.length,width:r.width,depth:r.depth,
+    volume_cm3:r.volume_cm3,volume_m3:r.volume_m3,
+    material_base:r.material_base,material:r.material,
+    wastage:r.wastage,cost:r.cost,confidence:r.confidence,
+    severity:r.severity,image_key:r.image_key
+  })).sort((a,b) => String(a.id).localeCompare(String(b.id))).map(JSON.stringify).join("|");
+}
+
+function stableStatusFingerprint(status) {
+  return JSON.stringify(status || {});
+}
+
+function markSynced() {
+  state.lastSync = new Date();
+  updateSyncIndicator();
+}
+
+function updateSyncIndicator() {
+  const node = document.getElementById("lastSync");
+  if (!node) return;
+  node.textContent = state.lastSync
+    ? `Last synchronized: ${state.lastSync.toLocaleTimeString()}`
+    : "Last synchronized: —";
+}
+
+function setStatus(text, live=false) {
+  el.status.className = live ? "status live" : "status";
+  el.status.textContent = `● ${text}`;
+}
+
+function renderBanner() {
+  const aws = state.mode === "aws";
+  el.modeSide.innerHTML = aws
+    ? "<b>AWS MODE</b><br>Live AWS data from Raspberry Pi detection."
+    : "<b>DEMO MODE</b><br>Simulated vehicle, images, GPS and sensor values.";
+  el.modeBanner.innerHTML = aws
+    ? `<b>AWS / RASPBERRY PI</b><span>Live data from PotholeSense API • START/STOP controls survey state only; it does not power the Raspberry Pi.</span><span id="lastSync" class="sync">${state.lastSync ? `Last synchronized: ${state.lastSync.toLocaleTimeString()}` : "Last synchronized: —"}</span>`
+    : `<b>DEMO / SIMULATED</b><span>Simulated vehicle, images, GPS and sensor values. Demo data never mixes with AWS data.</span>`;
+  el.modeSelect.value = state.mode;
+  if (aws) {
+    const active = activeSurvey();
+    setStatus(active ? `Survey active • ${activeRouteId()}` : "AWS survey idle", active);
+    el.startBtn.disabled = active;
+    el.stopBtn.disabled = !active;
+  } else {
+    setStatus(state.demoRun ? "Demo vehicle survey running" : "Demo survey idle", state.demoRun);
+    el.startBtn.disabled = state.demoRun;
+    el.stopBtn.disabled = !state.demoRun;
+  }
+}
+
+function setMode(mode) {
+  const next = mode === "demo" ? "demo" : "aws";
+  if (state.mode === next) return;
+  stopTimers();
+  state.mode = next;
+  clearError();
+  state.renderFingerprints = Object.create(null);
+  if (next === "aws") {
+    state.demoCurrent = [];
+    state.awsPotholes = [];
+    state.awsStatus = null;
+    state.lastAWSFingerprint = "";
+    state.lastStatusFingerprint = "";
+    saveLocal();
+    renderBanner();
+    renderAll();
+    // Switching to AWS only performs a one-time status check.
+    loadSurveyStatus(true);
+  } else {
+    state.awsPotholes = [];
+    state.awsStatus = null;
+    state.demoCurrent = [];
+    state.lastAWSFingerprint = "";
+    state.lastStatusFingerprint = "";
+    saveLocal();
+    renderBanner();
+    renderAll();
+  }
+}
+
+async function api(path, options={}) {
+  const response = await fetch(API_BASE + path, {
+    ...options,
+    headers: {
+      "Content-Type":"application/json",
+      ...(options.headers || {})
+    }
+  });
+  const text = await response.text();
+  let body = {};
+  try { body = text ? JSON.parse(text) : {}; } catch { body = {raw:text}; }
+  if (!response.ok) {
+    const message = field(body, "message", "error", "errorMessage") || `HTTP ${response.status}`;
+    throw new Error(message);
+  }
+  return body;
+}
+
+function isUsableAWSRecord(record) {
+  // Ignore malformed/old test rows that contain only an autogenerated ID
+  // and no actual pothole measurements. Real Pi records have L/W/depth.
+  const values = [record.length, record.width, record.depth, record.volume_cm3, record.volume_m3, record.material_base, record.material, record.cost];
+  const hasPositiveMeasurement = values.some(v => Number.isFinite(v) && v > 0);
+  const hasGps = Number.isFinite(record.lat) && Number.isFinite(record.lng);
+  const hasImage = Boolean(record.image_key || record.image_url);
+  const hasIdentity = record.pothole_id && record.pothole_id !== "—";
+  return Boolean(hasIdentity && (hasPositiveMeasurement || hasGps || hasImage));
+}
+
+async function loadAWS(showErrorBox=false) {
+  if (state.mode !== "aws") return false;
+  try {
+    const data = await api("/pothole");
+    const records = Array.isArray(data)
+      ? data
+      : field(data, "items", "Items", "records", "potholes");
+    const normalized = Array.isArray(records)
+      ? records.map(normalizeAWS).filter(isUsableAWSRecord)
+      : [];
+
+    // Keep newest detections first regardless of DynamoDB/API return order.
+    normalized.sort((a,b) => {
+      const at = a.timestamp ? new Date(a.timestamp).getTime() : 0;
+      const bt = b.timestamp ? new Date(b.timestamp).getTime() : 0;
+      return (bt - at) || String(b.pothole_id).localeCompare(String(a.pothole_id));
+    });
+
+    const fingerprint = stableRecordFingerprint(normalized);
+    const changed = fingerprint !== state.lastAWSFingerprint;
+    if (changed) {
+      state.awsPotholes = normalized;
+      state.lastAWSFingerprint = fingerprint;
+      state.renderFingerprints = Object.create(null);
+    }
+    clearError();
+    markSynced();
+    if (changed) renderAll();
+    else updateSyncIndicator();
+    return true;
+  } catch (err) {
+    if (showErrorBox || state.awsPotholes.length === 0) showError(`GET /pothole failed: ${err.message}`);
+    return false;
+  }
+}
+
+async function loadSurveyStatus(showErrorBox=false) {
+  if (state.mode !== "aws") return false;
+  try {
+    const status = await api("/survey/status");
+    const fingerprint = stableStatusFingerprint(status);
+    const changed = fingerprint !== state.lastStatusFingerprint;
+    state.awsStatus = status;
+    state.lastStatusFingerprint = fingerprint;
+    clearError();
+    markSynced();
+    if (changed) {
+      state.renderFingerprints = Object.create(null);
+      renderBanner();
+      renderAll();
+    } else {
+      renderBanner();
+      updateSyncIndicator();
+    }
+    return true;
+  } catch (err) {
+    if (showErrorBox) showError(`GET /survey/status failed: ${err.message}`);
+    return false;
+  }
+}
+
+async function refreshAWS() {
+  if (state.mode !== "aws") return;
+  await Promise.all([
+    loadSurveyStatus(false),
+    loadAWS(false)
+  ]);
+  renderBanner();
+}
+
+async function startPolling(immediate=false) {
+  stopTimers();
+  if (state.mode !== "aws") return;
+
+  if (immediate) {
+    await refreshAWS();
+  }
+
+  if (state.mode === "aws") {
+    scheduleNextPoll();
+  }
+}
+
+function scheduleNextPoll() {
+  if (state.mode !== "aws") return;
+
+  if (state.pollTimer) {
+    clearTimeout(state.pollTimer);
+    state.pollTimer = null;
+  }
+
+  const delay = activeSurvey() ? 7000 : 30000;
+
+  state.pollTimer = setTimeout(async () => {
+    state.pollTimer = null;
+
+    if (state.mode !== "aws") return;
+
+    await refreshAWS();
+
+    if (state.mode === "aws") {
+      scheduleNextPoll();
+    }
+  }, delay);
+}
+
+function stopTimers() {
+  if (state.pollTimer) clearTimeout(state.pollTimer);
+  if (state.demoTimer) clearInterval(state.demoTimer);
+  state.pollTimer = null;
+  state.demoTimer = null;
+}
+
+async function startSurvey() {
+  if (state.mode === "demo") return startDemo();
+  if (activeSurvey() || state.requestBusy) return;
+  state.requestBusy = true;
+  el.startBtn.classList.add("loading");
+  el.startBtn.disabled = true;
+  try {
+    clearError();
+    const data = await api("/survey/start", {method:"POST", body:"{}"});
+    state.awsStatus = data;
+    state.lastStatusFingerprint = stableStatusFingerprint(data);
+    state.renderFingerprints = Object.create(null);
+    await loadSurveyStatus(false);
+    await loadAWS(false);
+    await startPolling(false);
+    const route = activeRouteId();
+    showToast(`Survey started${route !== "—" ? ` — ${route}` : ""}`);
+    page("live");
+  } catch (err) {
+    showError(`POST /survey/start failed: ${err.message}`);
+    showToast("Unable to start survey.", "error");
+  } finally {
+    state.requestBusy = false;
+    el.startBtn.classList.remove("loading");
+    renderBanner();
+  }
+}
+
+async function stopSurvey() {
+  if (state.mode === "demo") return stopDemo();
+  if (!activeSurvey() || state.requestBusy) return;
+  const routeBeforeStop = activeRouteId();
+  state.requestBusy = true;
+  el.stopBtn.classList.add("loading");
+  el.stopBtn.disabled = true;
+  try {
+    clearError();
+    const data = await api("/survey/stop", {method:"POST", body:"{}"});
+    state.awsStatus = data;
+    state.lastStatusFingerprint = stableStatusFingerprint(data);
+
+    // STOP must never leave a background AWS polling timer running.
+    stopTimers();
+    await loadAWS(false);
+    renderBanner();
+
+    const completedId = routeBeforeStop !== "—" ? routeBeforeStop : null;
+    if (completedId) {
+      const summary = routeSummary(state.awsPotholes, completedId);
+      // Local history stores UI history only. Route calculations remain AWS-derived.
+      const historyEntry = {
+        id: completedId,
+        date: new Date().toLocaleString(),
+        count: summary.count,
+        critical: summary.critical,
+        high: summary.high,
+        medium: summary.medium,
+        low: summary.low,
+        maxDepth: summary.maxDepth,
+        avgDepth: summary.avgDepth,
+        totalMaterial: summary.totalMaterial,
+        totalCost: summary.totalCost,
+        score: summary.score,
+        priority: summary.priority
+      };
+      state.localAWSHistory = [
+        ...state.localAWSHistory.filter(x => routeKey(x.id) !== routeKey(completedId)),
+        historyEntry
+      ];
+      saveLocal();
+    }
+    state.renderFingerprints = Object.create(null);
+    renderAll();
+    page("routes");
+    showToast(`Survey stopped${completedId ? ` — ${completedId} completed` : ""}`);
+  } catch (err) {
+    showError(`POST /survey/stop failed: ${err.message}`);
+    showToast("Unable to stop survey.", "error");
+  } finally {
+    state.requestBusy = false;
+    el.stopBtn.classList.remove("loading");
+    renderBanner();
+  }
+}
+
+function photo(n) {
+  return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 420">
+      <rect width="700" height="420" fill="#4b5563"/>
+      <path d="M0 75h700M0 210h700M0 345h700" stroke="#687381" stroke-width="5"/>
+      <path d="M0 40h700M0 280h700" stroke="white" stroke-width="4" stroke-dasharray="28 20"/>
+      <ellipse cx="${170+n%330}" cy="235" rx="${55+n%30}" ry="${30+n%18}" fill="#111827"/>
+      <ellipse cx="${170+n%330}" cy="230" rx="32" ry="17" fill="#020617"/>
+      <rect x="525" y="275" width="100" height="55" rx="10" fill="#374151"/>
+      <circle cx="548" cy="333" r="15"/><circle cx="605" cy="333" r="15"/>
+      <text x="20" y="35" fill="white" font-size="22">DEMO • VEHICLE CAMERA</text>
+    </svg>`
+  );
+}
+
+function severityDemo(depth) {
+  return depth>=8 ? "Critical" : depth>=6 ? "High" : depth>=3.5 ? "Medium" : "Low";
+}
+
+function makeDemo() {
+  state.demoSeq++;
+  const depth = +(2 + Math.random()*7).toFixed(1);
+  const length = Math.round(25 + Math.random()*45);
+  const width = Math.round(18 + Math.random()*35);
+  const volume = +(length*width*depth/1000).toFixed(2);
+  const material = +(volume*state.settings.density*(1+state.settings.wastage/100)).toFixed(2);
+  return {
+    id:"P-"+String(state.demoSeq).padStart(3,"0"),
+    photo:photo(state.demoSeq),
+    lat:+(21.140+Math.random()*.012).toFixed(6),
+    lng:+(79.080+Math.random()*.014).toFixed(6),
+    length,width,depth,volume,
+    material,cost:Math.round(material*state.settings.price),
+    severity:severityDemo(depth),
+    confidence:+(91+Math.random()*8).toFixed(1),
+    time:new Date().toLocaleTimeString()
+  };
+}
+
+function startDemo() {
+  if (state.demoRun) return;
+  stopTimers();
+  state.demoRun = true;
+  state.demoCurrent = [];
+  state.demoSeq = 0;
+  clearError();
+  renderBanner();
+  page("live");
+  detectDemo();
+  state.demoTimer = setInterval(detectDemo, 2600);
+}
+
+function detectDemo() {
+  if (!state.demoRun) return;
+  state.demoCurrent.push(makeDemo());
+  render("live");
+}
+
+function stopDemo() {
+  if (!state.demoRun) return;
+  state.demoRun = false;
+  if (state.demoTimer) clearInterval(state.demoTimer);
+  state.demoTimer = null;
+  renderBanner();
+
+  if (state.demoCurrent.length) {
+    const id = "Route " + (state.demoRoutes.length+1);
+    const p = state.demoCurrent.map(x => ({...x, route:id}));
+    const r = {
+      id,date:new Date().toLocaleString(),potholes:p,count:p.length,
+      critical:p.filter(x=>x.severity==="Critical").length,
+      high:p.filter(x=>x.severity==="High").length,
+      medium:p.filter(x=>x.severity==="Medium").length,
+      low:p.filter(x=>x.severity==="Low").length,
+      totalMaterial:+p.reduce((a,x)=>a+x.material,0).toFixed(2),
+      totalCost:p.reduce((a,x)=>a+x.cost,0),
+      maxDepth:Math.max(...p.map(x=>x.depth)),
+      avgDepth:+(p.reduce((a,x)=>a+x.depth,0)/p.length).toFixed(1)
+    };
+    r.score=+(r.critical*10+r.high*7+r.medium*4+r.low*2+r.maxDepth*1.5).toFixed(1);
+    r.priority=r.score>=30?"High":r.score>=18?"Medium":"Low";
+    state.demoRoutes.push(r);
+    state.demoCurrent=[];
+    saveLocal();
+    renderAll();
+    page("routes");
+    showToast(`${id} saved successfully (DEMO / SIMULATED).`);
+  } else {
+    renderAll();
+  }
+}
+
+function page(id, navEl) {
+  Object.values(el.pages).forEach(x=>x.classList.remove("on"));
+  if (el.pages[id]) el.pages[id].classList.add("on");
+  document.querySelectorAll(".nav").forEach(x=>x.classList.remove("on"));
+  if (navEl) navEl.classList.add("on");
+  if (!titles[id]) return;
+  el.title.textContent = titles[id][0];
+  el.sub.textContent = titles[id][1];
+  render(id);
+}
+
+function dash() {
+  const records = currentRecords();
+  const routes = currentRoutes();
+  const material = records.map(x=>x.material).filter(Number.isFinite).reduce((a,b)=>a+b,0);
+  const cost = records.map(x=>x.cost).filter(Number.isFinite).reduce((a,b)=>a+b,0);
+  const activeCount = state.mode==="demo" ? state.demoCurrent.length : records.filter(x=>routeKey(x.route_id)===routeKey(activeRouteId())).length;
+
+  el.pages.dashboard.innerHTML = `
+    <div class="cards">
+      <div class="card"><div class="label">Total potholes</div><div class="num">${records.length}</div><div class="muted">${routes.length} route summaries</div></div>
+      <div class="card"><div class="label">Critical / High</div><div class="num">${records.filter(x=>x.severity==="Critical"||x.severity==="High").length}</div><div class="muted">Repair attention</div></div>
+      <div class="card"><div class="label">Material required</div><div class="num">${fmtNumber(material)} kg</div><div class="muted">${state.mode==="aws"?"From AWS records":"Including demo settings"}</div></div>
+      <div class="card"><div class="label">Estimated cost</div><div class="num">${fmtMoney(cost)}</div><div class="muted">${state.mode==="aws"?"From AWS records":"At ₹"+state.settings.price+"/kg"}</div></div>
+    </div>
+    <div class="two">
+      <div class="card"><h3>Latest potholes</h3>${
+        records.length ? table(records.slice(0,5)) :
+        `<div class="empty">${state.mode==="aws"?"No AWS pothole records returned by GET /pothole.":"Press START SURVEY to begin the demo."}</div>`
+      }</div>
+      <div class="card"><h3>Current survey</h3>
+        <div class="list-item">Mode <b>${state.mode==="aws"?"AWS / Raspberry Pi":"DEMO / Simulated"}</b></div>
+        <div class="list-item">Status <b>${escapeHTML(state.mode==="aws"?(activeSurvey()?"ACTIVE":"IDLE"):(state.demoRun?"RUNNING":"IDLE"))}</b></div>
+        <div class="list-item">Active route <b>${escapeHTML(state.mode==="aws"?activeRouteId():(state.demoRun?"Current":"—"))}</b></div>
+        <div class="list-item">Detections on current route <b>${activeCount}</b></div>
+      </div>
+    </div>
+  `;
+}
+
+function livePage() {
+  const records = state.mode==="aws"
+    ? allAWS().filter(x=>activeSurvey() ? routeKey(x.route_id)===routeKey(activeRouteId()) : true)
+    : state.demoCurrent.map(normalizeDemo);
+
+  el.pages.live.innerHTML = `
+    <div class="card">
+      <h3>${state.mode==="aws"?"Raspberry Pi detection feed":"Vehicle detection feed"} <span style="float:right">${
+        activeSurvey()
+          ? '<span class="tag Low">● LIVE</span>'
+          : '<span class="muted">Survey stopped</span>'
+      }</span></h3>
+      <p class="muted">${
+        state.mode==="aws"
+          ? (activeSurvey()
+              ? `AWS mode • Active route ${escapeHTML(activeRouteId())} • Website START/STOP changes survey state only.`
+              : "AWS mode is idle. Raspberry Pi may still be detecting locally, but those detections are not treated here as part of an active survey.")
+          : (state.demoRun
+              ? "DEMO / SIMULATED — potholes are generated locally for the college demonstration."
+              : "DEMO / SIMULATED — press START SURVEY to begin the vehicle simulation.")
+      }</p>
+    </div>
+    ${records.length ? `<div class="cards3" style="margin-top:13px">${
+      records.map(x=>{
+        const route = state.mode==="aws"?x.route_id:"Current";
+        const confidence = x.confidence===null?"—":fmtNumber(x.confidence);
+        return `<div class="card click" onclick="detail('${escapeHTML(x.pothole_id)}','${encodeURIComponent(route)}')">
+          ${imageHTML(x,"photo","width:100%;height:150px")}
+          <p><b>${escapeHTML(x.pothole_id)}</b> <span class="tag ${escapeHTML(x.severity)}">${escapeHTML(x.severity)}</span></p>
+          <p class="muted">GPS ${(x.lat!==null&&x.lng!==null)?escapeHTML(`${x.lat}, ${x.lng}`):"—"}<br>
+          ${(x.length!==null&&x.width!==null)?`${x.length}×${x.width} cm`:"Size —"} • Depth ${x.depth===null?"—":fmtNumber(x.depth)+" cm"}<br>
+          ${state.mode==="aws"?"YOLO":"Demo"} confidence ${escapeHTML(confidence)}%</p>
+        </div>`;
+      }).join("")
+    }</div>` : `<div class="card"><div class="empty">No detections available in the selected mode.</div></div>`}
+  `;
+}
+
+function priorityPage() {
+  const rs = currentRoutes().filter(r=>r.id!=="Unassigned").sort((a,b)=>b.score-a.score);
+  el.pages.priority.innerHTML = `<div class="card"><p class="muted">Score = Critical×10 + High×7 + Medium×4 + Low×2 + Maximum Depth×1.5</p>${
+    rs.length ? `<div class="tablewrap"><table class="table"><thead><tr>
+      <th>Rank</th><th>Route</th><th>Total</th><th>Critical</th><th>High</th><th>Medium</th><th>Low</th>
+      <th>Max Depth</th><th>Avg Depth</th><th>Material</th><th>Cost</th><th>Score</th><th>Priority</th>
+    </tr></thead><tbody>${
+      rs.map((r,i)=>`<tr class="click" onclick="routeDetail('${encodeURIComponent(r.id)}')">
+        <td>#${i+1}</td><td><b>${escapeHTML(r.id)}</b></td><td>${r.count}</td><td>${r.critical}</td><td>${r.high}</td>
+        <td>${r.medium}</td><td>${r.low}</td><td>${fmtNumber(r.maxDepth)} cm</td><td>${fmtNumber(r.avgDepth)} cm</td>
+        <td>${fmtNumber(r.totalMaterial)} kg</td><td>${fmtMoney(r.totalCost)}</td><td><b>${fmtNumber(r.score)}</b></td>
+        <td><span class="tag ${escapeHTML(r.priority)}">${escapeHTML(r.priority)}</span></td>
+      </tr>`).join("")
+    }</tbody></table></div>` : `<div class="empty">${state.mode==="aws"?"No AWS route records are available yet.":"Complete a demo survey to rank routes."}</div>`
+  }</div>`;
+}
+
+function routePage() {
+  const rs = currentRoutes();
+  el.pages.routes.innerHTML = `<div class="cards3">${
+    rs.map(r=>`<div class="card">
+      <b>${escapeHTML(r.id)}</b> <span class="tag ${escapeHTML(r.priority)}">${escapeHTML(r.priority)}</span>
+      <p class="muted">${escapeHTML(r.date || "Date not provided")}</p>
+      <div class="list-item">Potholes <b>${r.count}</b></div>
+      <div class="list-item">Critical / High / Medium / Low <b>${r.critical} / ${r.high} / ${r.medium} / ${r.low}</b></div>
+      <div class="list-item">Max / Avg depth <b>${fmtNumber(r.maxDepth)} / ${fmtNumber(r.avgDepth)} cm</b></div>
+      <div class="list-item">Material <b>${fmtNumber(r.totalMaterial)} kg</b></div>
+      <div class="list-item">Cost <b>${fmtMoney(r.totalCost)}</b></div>
+      <div class="list-item">Priority score <b>${fmtNumber(r.score)}</b></div>
+      <br><button class="btn" onclick="routeDetail('${encodeURIComponent(r.id)}')">Open detailed report</button>
+    </div>`).join("") || `<div class="card empty">No route reports yet.</div>`
+  }</div>`;
+}
+
+function potholePage() {
+  const records = currentRecords();
+  el.pages.potholes.innerHTML = `<div class="card">${
+    records.length ? table(records) :
+    `<div class="empty">${state.mode==="aws"?"No pothole records returned by GET /pothole.":"No demo pothole records yet."}</div>`
+  }</div>`;
+}
+
+function historyPage() {
+  const rs = currentRoutes();
+  el.pages.history.innerHTML = `<div class="card">${
+    rs.length ? `<div class="tablewrap"><table class="table"><tr>
+      <th>Route</th><th>Date</th><th>Potholes</th><th>Max Depth</th><th>Material</th><th>Cost</th><th>Priority</th><th></th>
+    </tr>${rs.map(r=>`<tr>
+      <td><b>${escapeHTML(r.id)}</b></td><td>${escapeHTML(r.date || "—")}</td><td>${r.count}</td>
+      <td>${fmtNumber(r.maxDepth)} cm</td><td>${fmtNumber(r.totalMaterial)} kg</td><td>${fmtMoney(r.totalCost)}</td>
+      <td><span class="tag ${escapeHTML(r.priority)}">${escapeHTML(r.priority)}</span></td>
+      <td><button class="btn" onclick="routeDetail('${encodeURIComponent(r.id)}')">Open</button></td>
+    </tr>`).join("")}</table></div>` :
+    `<div class="empty">${state.mode==="aws"?"No AWS route history available yet. Complete a survey, then stop it to record the completed route.":"Completed demo surveys will appear here."}</div>`
+  }</div>`;
+}
+
+function materialsPage() {
+  el.pages.materials.innerHTML = `<div class="card"><h2>Road Repair Material Types</h2>
+    <p class="muted">Choose material according to pavement type, pothole size, traffic and the applicable road authority specification.</p>
+  </div>
+  <div class="cards3" style="margin-top:13px">${[
+    ["Cold Mix Asphalt","Small to medium potholes on asphalt roads; useful for quick maintenance when hot mix is unavailable.","Easy handling; no hot plant required.","Generally less durable than properly placed hot mix."],
+    ["Hot Mix Asphalt (HMA)","Medium to large potholes on asphalt/flexible roads where a durable repair is required.","Strong and durable when properly placed and compacted.","Needs temperature control, equipment and suitable conditions."],
+    ["Asphalt Patching Mix","Routine pothole patching on flexible pavement.","Practical general-purpose pothole repair option.","Performance depends on preparation and compaction."],
+    ["Bituminous Emulsion Repair Mix","Small to medium asphalt potholes where an approved cold/emulsion process is specified.","Useful for maintenance and lower-temperature application.","Must follow the specified emulsion and aggregate system."],
+    ["Concrete Repair Mix","Pothole-like failures in concrete/rigid pavement.","Compatible with rigid pavement repair.","Different repair process from asphalt; curing may be needed."]
+  ].map(m=>`<div class="card material"><h3>${m[0]}</h3><p><b>Where to use:</b> ${m[1]}</p><p><b>Advantage:</b> ${m[2]}</p><p><b>Limitation:</b> ${m[3]}</p></div>`).join("")}</div>
+  <p class="muted">For the final project, use the material actually specified for the road being surveyed. These are guidance categories, not a construction specification.</p>`;
+}
+
+function formulasPage() {
+  el.pages.formulas.innerHTML = `<div class="card"><h2>Formulas Used</h2>
+    <div class="formula"><b>1. Pothole volume</b>V = Length × Width × Depth</div>
+    <div class="formula"><b>2. Convert volume to litres</b>V(L) = V(cm³) ÷ 1000</div>
+    <div class="formula"><b>3. Base material mass</b>M = V(L) × Density (kg/L)</div>
+    <div class="formula"><b>4. Wastage quantity</b>W = M × Wastage% ÷ 100</div>
+    <div class="formula"><b>5. Final material required</b>M<sub>final</sub> = M + W</div>
+    <div class="formula"><b>6. Repair cost</b>Cost = M<sub>final</sub> × Price per kg</div>
+    <div class="formula"><b>7. Route priority score</b>Score = Critical×10 + High×7 + Medium×4 + Low×2 + Maximum Depth×1.5</div>
+    <div class="formula"><b>8. Priority level</b>Score ≥ 30 = High | 18–29.9 = Medium | &lt; 18 = Low</div>
+    <p class="muted">${state.mode==="aws" ? "AWS mode displays values returned by the PotholeSense API. Route priority is calculated from returned severity/depth records." : "DEMO / SIMULATED uses these formulas as the project's methodology. Real road work should use approved material properties, compaction factors and applicable engineering specifications."}</p>
+  </div>`;
+}
+
+function settingsPage() {
+  el.pages.settings.innerHTML = `<div class="card" style="max-width:650px"><h2>Calculation Settings</h2>
+    <p class="muted">Values used for new demo detections. AWS records are displayed from the API and are not overwritten by these settings.</p>
+    <div class="cards3">
+      <label class="muted">Density (kg/L)<input class="input" id="densityInput" type="number" step=".1" value="${state.settings.density}"></label>
+      <label class="muted">Wastage %<input class="input" id="wastageInput" type="number" value="${state.settings.wastage}"></label>
+      <label class="muted">Price / kg<input class="input" id="priceInput" type="number" value="${state.settings.price}"></label>
+    </div><br><button class="btn start" onclick="saveSettings()">SAVE SETTINGS</button>
+  </div>`;
+}
+
+function saveSettings() {
+  const density = Number(document.getElementById("densityInput").value);
+  const wastage = Number(document.getElementById("wastageInput").value);
+  const price = Number(document.getElementById("priceInput").value);
+  if (!Number.isFinite(density) || !Number.isFinite(wastage) || !Number.isFinite(price)) {
+    alert("Please enter valid calculation settings.");
+    return;
+  }
+  state.settings = {density,wastage,price};
+  saveLocal();
+  alert("Settings saved.");
+  settingsPage();
+}
+
+function findAWSRecord(id, route) {
+  const records = state.awsPotholes.filter(x => String(x.pothole_id) === String(id));
+  if (!records.length) return null;
+  const decodedRoute = decodeURIComponent(route || "");
+  return records.find(x => routeKey(x.route_id)===routeKey(decodedRoute)) || records[0];
+}
+
+function findDemoRecord(id, route) {
+  const decodedRoute = decodeURIComponent(route || "");
+  return state.demoCurrent.map(normalizeDemo).find(x=>String(x.pothole_id)===String(id)) ||
+    allDemo().map(normalizeDemo).find(x=>String(x.pothole_id)===String(id) && routeKey(x.route_id)===routeKey(decodedRoute));
+}
+
+function detail(id, route) {
+  const record = state.mode==="aws" ? findAWSRecord(id, route) : findDemoRecord(id, route);
+  if (!record) return;
+
+  const image = imageSource(record);
+  const routeId = state.mode==="aws" ? record.route_id : record.route_id;
+  const timestamp = field(record, "timestamp", "time") || "—";
+  const volume = record.volume;
+  const material = record.material;
+  const cost = record.cost;
+
+  el.modalBody.innerHTML = `<h2>${escapeHTML(record.pothole_id)}</h2>
+    <span class="tag ${escapeHTML(record.severity)}">${escapeHTML(record.severity)}</span>
+    <p class="muted">${escapeHTML(routeId)} • ${escapeHTML(timestamp)}</p>
+    ${image ? imageHTML(record,"","width:100%;max-height:330px;object-fit:cover;border-radius:8px") :
+      `<div style="width:100%;height:200px;display:flex;align-items:center;justify-content:center;background:#f1f5f9;color:#64748b;border-radius:8px">No image</div>`}
+    <div class="detail" style="margin-top:12px">
+      <div class="d">GPS<b>${record.lat!==null&&record.lng!==null?escapeHTML(`${record.lat}, ${record.lng}`):"—"}</b></div>
+      <div class="d">${state.mode==="aws"?"YOLO confidence":"Demo confidence"}<b>${record.confidence===null?"—":fmtNumber(record.confidence)+"%"}</b></div>
+      <div class="d">Length<b>${record.length===null?"—":escapeHTML(record.length)+" cm"}</b></div>
+      <div class="d">Width<b>${record.width===null?"—":escapeHTML(record.width)+" cm"}</b></div>
+      <div class="d">Depth<b>${record.depth===null?"—":fmtNumber(record.depth)+" cm"}</b></div>
+      <div class="d">Volume<b>${state.mode==="aws"
+        ? ((record.volume_cm3!==null ? fmtNumber(record.volume_cm3,0)+" cm³" : "—") + (record.volume_m3!==null ? " / "+fmtNumber(record.volume_m3,4)+" m³" : ""))
+        : (volume===null ? "—" : fmtNumber(volume)+" L")}</b></div>
+      <div class="d">Base material<b>${state.mode==="aws"
+        ? (record.material_base===null ? "—" : fmtNumber(record.material_base,2)+" kg")
+        : (material===null ? "—" : fmtNumber(material)+" kg")}</b></div>
+      <div class="d">Wastage<b>${record.wastage===null?"—":fmtNumber(record.wastage,2)+" kg"}</b></div>
+      <div class="d">Total material required<b>${material===null?"—":fmtNumber(material,2)+" kg"}</b></div>
+      <div class="d">Estimated cost<b>${fmtMoney(cost)}</b></div>
+      <div class="d">Image key<b>${escapeHTML(record.image_key || "—")}</b></div>
+    </div>
+    <p class="muted">${state.mode==="aws"
+      ? "AWS / Raspberry Pi — image_url is used directly from the API response; the private S3 object is never exposed."
+      : "DEMO / SIMULATED — this record is local demonstration data and is never mixed with AWS records."}</p>`;
+  el.modal.classList.add("on");
+}
+
+function routeDetail(encodedId) {
+  const id = decodeURIComponent(encodedId || "");
+  const routes = currentRoutes();
+  const r = routes.find(x=>routeKey(x.id)===routeKey(id));
+  if (!r) return;
+
+  const records = r.potholes || currentRecords().filter(x=>routeKey(x.route_id)===routeKey(id));
+  el.modalBody.innerHTML = `<h2>${escapeHTML(r.id)}</h2>
+    <p class="muted">${escapeHTML(r.date || "Date not provided")}</p>
+    <div class="cards">
+      <div class="card"><div class="label">Potholes</div><div class="num">${r.count}</div></div>
+      <div class="card"><div class="label">Max depth</div><div class="num">${fmtNumber(r.maxDepth)} cm</div></div>
+      <div class="card"><div class="label">Material</div><div class="num">${fmtNumber(r.totalMaterial)} kg</div></div>
+      <div class="card"><div class="label">Cost</div><div class="num">${fmtMoney(r.totalCost)}</div></div>
+    </div>
+    <div class="detail" style="margin-top:12px">
+      <div class="d">Critical<b>${r.critical}</b></div><div class="d">High<b>${r.high}</b></div>
+      <div class="d">Medium<b>${r.medium}</b></div><div class="d">Low<b>${r.low}</b></div>
+      <div class="d">Average depth<b>${fmtNumber(r.avgDepth)} cm</b></div>
+      <div class="d">Priority score<b>${fmtNumber(r.score)}</b></div>
+      <div class="d">Priority level<b>${escapeHTML(r.priority)}</b></div>
+      <div class="d">Data source<b>${state.mode==="aws"?"AWS / Raspberry Pi":"DEMO / SIMULATED"}</b></div>
+    </div>
+    <h3>Pothole register</h3>${records.length ? table(records) : '<div class="empty">No pothole records are associated with this route.</div>'}`;
+  el.modal.classList.add("on");
+}
+
+function closeM() {
+  el.modal.classList.remove("on");
+}
+
+function pageFingerprint(id) {
+  if (state.mode === "aws") {
+    return JSON.stringify({
+      mode:state.mode,
+      records:stableRecordFingerprint(state.awsPotholes),
+      status:stableStatusFingerprint(state.awsStatus),
+      page:id,
+      sync:state.lastSync ? state.lastSync.toISOString() : ""
+    });
+  }
+  return JSON.stringify({
+    mode:state.mode,
+    demoCurrent:state.demoCurrent.map(x => ({...x, photo:undefined})),
+    demoRoutes:state.demoRoutes,
+    demoRun:state.demoRun,
+    settings:state.settings,
+    page:id
+  });
+}
+
+function render(id, force=false) {
+  const renderers = {
+    dashboard:dash, live:livePage, priority:priorityPage, routes:routePage,
+    potholes:potholePage, history:historyPage, materials:materialsPage,
+    formulas:formulasPage, settings:settingsPage
+  };
+  if (!renderers[id]) return;
+  const fp = pageFingerprint(id);
+  if (!force && state.renderFingerprints[id] === fp) return;
+  state.renderFingerprints[id] = fp;
+  renderers[id]();
+}
+
+function renderAll(force=false) {
+  renderBanner();
+  Object.keys(el.pages).forEach(id => render(id, force));
+  updateSyncIndicator();
+}
+
+renderAll(true);
+if (state.mode==="aws") {
+  // Check AWS status once on page load. Continuous polling starts only after START SURVEY.
+  loadSurveyStatus(true);
+} else {
+  state.demoCurrent = [];
+}
+</script></body></html>

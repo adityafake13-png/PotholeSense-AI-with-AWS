@@ -1,0 +1,5 @@
+ultralytics
+opencv-python
+requests
+boto3
+# RPi.GPIO is normally installed for Raspberry Pi OS; install using the OS package manager if needed.
